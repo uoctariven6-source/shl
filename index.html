@@ -1,0 +1,1329 @@
+import React, { useState, useEffect } from 'react';
+
+import { 
+
+  BookOpen, Clock, GitCompare, Edit3, CheckSquare, 
+
+  Layers, ChevronRight, Menu, X, CheckCircle, XCircle 
+
+} from 'lucide-react';
+
+// --- [데이터 베이스 시작] ---
+
+// 실제 수능 한국사 학습에 유용한 고품질 데이터를 하드코딩합니다.
+
+// 1. 학습 개념 데이터
+
+const conceptsDB = {
+
+  '조선': [
+
+    {
+
+      id: 'c1',
+
+      title: '임진왜란과 병자호란',
+
+      importance: 5,
+
+      background: '16세기 말, 일본을 통일한 도요토미 히데요시의 대륙 진출 야욕. 조선의 국방력 약화 및 붕당 정치로 인한 혼란.',
+
+      development: '*1592년 임진왜란* 발발. 초기에 부산진과 동래성이 함락되며 선조는 의주로 피란. 그러나 이순신의 수군이 제해권을 장악하고, 전국 각지에서 곽재우 등 의병이 활약하며 반격. 조·명 연합군의 평양성 탈환. 이후 정유재란(1597)을 거쳐 노량해전을 끝으로 종전.\n이후 후금(청)이 성장하여 친명배금 정책을 핀 조선을 침략(*정묘호란*, 병자호란).',
+
+      result: '조선 국토의 황폐화, 인구 감소, 신분제 동요(공명첩 발급). 일본에 성리학과 도자기 기술 전파(이삼평). 병자호란 이후 청과 사대 관계 맺음, 북벌론 대두.',
+
+      figures: '이순신, 곽재우, 류성룡, 광해군, 인조'
+
+    },
+
+    {
+
+      id: 'c2',
+
+      title: '영조와 정조의 탕평 정치',
+
+      importance: 5,
+
+      background: '숙종 대 빈번한 환국(경신, 기사, 갑술)으로 인해 서인과 남인, 노론과 소론의 붕당 간 대립이 극심해지고 왕권이 불안정해짐.',
+
+      development: '*영조*는 완론 탕평을 내세워 붕당의 뿌리를 뽑고자 서원을 정리하고 균역법을 시행. 속대전 편찬.\n*정조*는 준론 탕평을 실시하며, 규장각을 육성하고 초계문신제를 통해 신진 인물을 등용. 친위 부대인 장용영을 설치하고 수원 화성을 축조하여 왕권 강화.',
+
+      result: '일시적으로 붕당 정치의 폐단이 완화되고 왕권이 강화되었으나, 정치적 중심이 왕 개인의 역량에 크게 의존함. 정조 사후 세도 정치가 출현하는 배경이 됨.',
+
+      figures: '영조, 정조, 정약용, 박지원'
+
+    }
+
+  ],
+
+  '개항기': [
+
+    {
+
+      id: 'c3',
+
+      title: '강화도 조약 (조·일 수호 조규)',
+
+      importance: 4,
+
+      background: '흥선대원군 하야 이후 고종의 친정 시작. 통상 개화론자(박규수, 오경석 등)의 대두. 일본의 운요호 사건(1875)을 빌미로 한 무력 시위.',
+
+      development: '1876년, 조선과 일본 사이에 체결된 최초의 근대적 조약. 부산 외 2개 항구(원산, 인천) 개항. 치외법권(영사 재판권)과 해안 측량권을 허용한 불평등 조약.',
+
+      result: '조선이 세계 자본주의 체제에 편입되는 계기. 이후 서양 열강(미국, 영국 등)과도 차례로 불평등 조약을 체결하게 됨.',
+
+      figures: '고종, 구로다 기요타카, 신헌'
+
+    },
+
+    {
+
+      id: 'c4',
+
+      title: '갑신정변 (1884)',
+
+      importance: 5,
+
+      background: '임오군란 이후 청의 내정 간섭 심화. 민씨 정권의 소극적 개화 정책(동도서기론)에 대한 급진 개화파의 불만 고조.',
+
+      development: '*김옥균, 박영효* 등 급진 개화파가 우정총국 개국 축하연을 기회로 정변을 일으킴. 14개조 개혁 정강(청에 대한 사대 폐지, 인민 평등권, 지조법 개혁 등) 발표. 그러나 청군의 개입으로 3일 천하로 실패.',
+
+      result: '청의 내정 간섭이 더욱 심화됨. 조선과 일본 사이에 한성 조약, 청과 일본 사이에 톈진 조약 체결.',
+
+      figures: '김옥균, 박영효, 홍영식, 서재필'
+
+    }
+
+  ],
+
+  '일제강점기': [
+
+    {
+
+      id: 'c5',
+
+      title: '3·1 운동과 대한민국 임시정부',
+
+      importance: 5,
+
+      background: '1910년대 일제의 무단 통치(헌병 경찰제, 토지 조사 사업)에 대한 민족적 분노. 윌슨의 민족 자결주의 제창, 2·8 독립 선언.',
+
+      development: '1919년 3월 1일, 민족 대표 33인의 독립 선언서 낭독과 함께 시작. 학생과 시민의 평화적 만세 시위가 전국적인 무장 농민 항쟁으로 발전. 일제는 제암리 학살 사건 등으로 무자비하게 탄압.\n운동의 구심점 필요성을 느껴 상하이에 대한민국 임시정부 수립(1919.4). 연통제와 교통국 운영.',
+
+      result: '일제의 통치 방식이 문화 통치로 기만적으로 변경됨. 아시아 반제국주의 운동(중국 5·4 운동 등)에 영향.',
+
+      figures: '유관순, 손병희, 김구, 이승만, 안창호'
+
+    }
+
+  ]
+
+};
+
+// 2. 연표 데이터
+
+const timelineDB = [
+
+  { year: '1392', title: '조선 건국', desc: '이성계가 위화도 회군 이후 신진 사대부와 결탁하여 조선 건국', era: '조선' },
+
+  { year: '1443', title: '훈민정음 창제', desc: '세종대왕이 백성을 위해 독창적 문자인 훈민정음 창제 (1446년 반포)', era: '조선' },
+
+  { year: '1592', title: '임진왜란 발발', desc: '일본의 침략, 이순신과 의병의 활약으로 국난 극복', era: '조선' },
+
+  { year: '1794', title: '수원 화성 축조 시작', desc: '정조의 왕권 강화와 상업 중심지 육성을 위한 신도시 건설', era: '조선' },
+
+  { year: '1876', title: '강화도 조약', desc: '일본의 운요호 사건을 계기로 맺은 최초의 근대적, 불평등 조약', era: '개항기' },
+
+  { year: '1884', title: '갑신정변', desc: '급진 개화파가 주도한 위로부터의 근대화 운동, 3일 천하로 실패', era: '개항기' },
+
+  { year: '1894', title: '동학 농민 운동 / 갑오개혁', desc: '반봉건·반외세 농민 운동 및 근대적 국가 체제로의 개혁', era: '개항기' },
+
+  { year: '1910', title: '경술국치', desc: '일제에 의해 국권을 피탈당하고 식민 통치가 시작됨', era: '일제강점기' },
+
+  { year: '1919', title: '3·1 운동', desc: '거족적인 독립 만세 운동, 대한민국 임시정부 수립의 계기', era: '일제강점기' },
+
+  { year: '1945', title: '8·15 광복', desc: '일본의 제2차 세계 대전 항복으로 식민 지배에서 해방', era: '현대' },
+
+];
+
+// 3. 비교 학습 데이터
+
+const comparisonDB = [
+
+  {
+
+    id: 'comp1',
+
+    title: '조선 후기 실학파 비교 (중농학파 vs 중상학파)',
+
+    columns: ['구분', '중농학파 (경세치용)', '중상학파 (이용후생)'],
+
+    rows: [
+
+      ['핵심 주장', '농업 중심의 개혁, 토지 제도의 개혁', '상공업 진흥, 청의 선진 기술 수용'],
+
+      ['대표 학자', '유형원, 이익, 정약용', '유수원, 홍대용, 박지원, 박제가'],
+
+      ['주요 토지제도안', '균전론(유형원), 한전론(이익), 여전론(정약용)', '토지 제도보다는 상업과 기술 발전에 주력'],
+
+      ['역사적 의의', '농민 생활 안정 및 사회 모순 해결 추구', '조선 후기 상공업 발달 반영, 북학파로 발전']
+
+    ]
+
+  },
+
+  {
+
+    id: 'comp2',
+
+    title: '갑오개혁 (1차 vs 2차)',
+
+    columns: ['구분', '제1차 갑오개혁 (1894.7)', '제2차 갑오개혁 (1894.12)'],
+
+    rows: [
+
+      ['주도 기구', '군국기무처', '내각 (김홍집·박영효 연립 내각)'],
+
+      ['주요 정치 개혁', '왕실과 정부 사무 분리(궁내부 설치), 6조를 8아문으로 개편', '의정부와 8아문을 내각과 7부로 개편, 교육 입국 조서 반포'],
+
+      ['주요 사회/경제', '신분제(노비제) 폐지, 조세 금납화, 과부 재가 허용, 은 본위제', '재판소 설치(사법권 독립), 지방 제도 개편(8도->23부)'],
+
+      ['배경/성격', '청일 전쟁 중 일본의 간섭이 적은 틈을 타 자주적 추진 성격 강함', '일본이 내정에 적극 간섭하기 시작, 박영효 중심의 급진적 개혁']
+
+    ]
+
+  }
+
+];
+
+// 4. 실전 문제 데이터
+
+const quizDB = [
+
+  {
+
+    id: 'q1',
+
+    era: '조선',
+
+    question: '다음 주장을 펼친 인물에 대한 설명으로 가장 적절한 것은?\n"재물은 대체로 샘물과 같다. 퍼내면 차고, 버려두면 말라버린다. 그러므로 비단옷을 입지 않아서 나라에 비단 짜는 사람이 없게 되면 여공이 쇠퇴하고, 찌그러진 그릇을 쓰기를 꺼리지 않아 장인이 그릇을 만들지 않으면 기예가 망하게 된다."',
+
+    choices: [
+
+      '양반전, 허생전 등을 지어 양반 사회를 풍자하였다.',
+
+      '발해고를 저술하여 남북국 시대라는 용어를 처음 사용하였다.',
+
+      '북학의를 저술하여 수레와 선박의 이용과 소비를 강조하였다.',
+
+      '성호사설을 통해 국가를 좀먹는 6가지 폐단을 지적하였다.',
+
+      '여전론을 주장하며 마을 단위의 공동 경작과 분배를 제안하였다.'
+
+    ],
+
+    answer: 2,
+
+    explanation: '제시된 사료는 박제가의 <북학의>에 나오는 우물 비유로, 소비의 중요성을 강조하고 있습니다. 박제가는 중상학파 실학자로 청의 문물 수용과 수레, 선박의 이용을 강조했습니다.'
+
+  },
+
+  {
+
+    id: 'q2',
+
+    era: '개항기',
+
+    question: '다음 조약에 대한 설명으로 옳은 것을 고르시오.\n제1관 조선국은 자주의 나라이며, 일본국과 평등한 권리를 가진다.\n제7관 조선국 연해의 도서와 암초는 이전에 조사된 것이 없어 극히 위험하므로 일본국 항해자가 자유로이 해안을 측량하도록 허가한다.\n제10관 일본국 인민이 조선국 지정 항구에서 죄를 지은 경우 모두 일본국 관원이 심판한다.',
+
+    choices: [
+
+      '통감부가 설치되는 계기가 되었다.',
+
+      '최혜국 대우 조항을 포함하고 있다.',
+
+      '방곡령 시행의 규정을 명시하였다.',
+
+      '부산, 원산, 인천 3개 항구를 개항하는 결과를 가져왔다.',
+
+      '청과 일본이 양국 군대를 철수한다는 내용을 담고 있다.'
+
+    ],
+
+    answer: 3,
+
+    explanation: '제시된 조약은 해안 측량권(제7관)과 영사 재판권(치외법권, 제10관)을 규정한 강화도 조약(조·일 수호 조규, 1876)입니다. 이 조약으로 부산, 원산, 인천이 개항되었습니다.'
+
+  },
+
+  {
+
+    id: 'q3',
+
+    era: '일제강점기',
+
+    question: '다음 운동이 일어나게 된 직접적인 배경으로 가장 적절한 것은?\n"우리는 오늘 조선이 독립한 나라이며, 조선인이 이 나라의 주인임을 선언한다... 1. 오늘 우리의 이 거사는 정의, 인도, 생존, 번영을 위하는 겨레의 요구이니..."',
+
+    choices: [
+
+      '신간회가 창립되어 민족 유일당 운동이 전개되었다.',
+
+      '일제가 치안 유지법을 제정하여 독립운동을 탄압하였다.',
+
+      '고종의 인산일을 기해 대규모 만세 시위가 계획되었다.',
+
+      '광주에서 시작된 학생들의 항일 시위가 전국으로 확산되었다.',
+
+      '미국 대통령 윌슨이 민족 자결주의를 제창하였다.'
+
+    ],
+
+    answer: 4,
+
+    explanation: '제시된 자료는 3·1 운동(1919) 때 발표된 기미독립선언서입니다. 3·1 운동의 배경으로는 일제의 무단통치, 제1차 세계 대전 종전 후 윌슨의 민족 자결주의 제창, 도쿄 유학생들의 2·8 독립 선언 등이 있습니다. 고종의 인산일은 3.1운동의 계기입니다.'
+
+  }
+
+];
+
+// 5. 플래시카드 데이터
+
+const flashcardDB = [
+
+  { id: 'f1', term: '균역법', definition: '영조 대 실시. 군포를 2필에서 1필로 감면하고, 부족분은 결작(지주에게 1결당 2두), 선무군관포, 어장세 등으로 보충함.' },
+
+  { id: 'f2', term: '홍범 14조', definition: '제2차 갑오개혁 때 고종이 발표한 국정 기본 강령. 청에 대한 사대 관계 청산, 조세 법정주의, 왕실과 국정 사무 분리 등 명시.' },
+
+  { id: 'f3', term: '신민회', definition: '1907년 안창호, 양기탁 등이 조직한 비밀 결사. 공화정 체제의 근대 국가 수립 목표. 대성 학교, 오산 학교 설립 및 만주 서간도에 독립운동 기지 건설.' },
+
+  { id: 'f4', term: '조선어 학회', definition: '1931년 창립. 한글 맞춤법 통일안 제정, 표준어 제정, <우리말 큰사전> 편찬 시도. 1942년 일제의 탄압(조선어 학회 사건)으로 해산됨.' },
+
+  { id: 'f5', term: '발해고', definition: '조선 후기 실학자 유득공이 저술. 발해를 우리 역사로 인정하고, 신라와 발해가 병립한 시대를 "남북국 시대"라고 처음 명명함.' }
+
+];
+
+// --- [유틸리티 함수] ---
+
+// 키워드 형광펜 처리 함수
+
+const highlightText = (text) => {
+
+  const parts = text.split(/\*(.*?)\*/g);
+
+  return parts.map((part, index) => 
+
+    index % 2 === 1 
+
+      ? <strong key={index} className="bg-blue-100 text-blue-800 px-1 py-0.5 rounded font-semibold">{part}</strong>
+
+      : part
+
+  );
+
+};
+
+// --- [서브 컴포넌트] ---
+
+// 1. 학습 개념 컴포넌트
+
+const ConceptView = ({ era }) => {
+
+  const concepts = conceptsDB[era];
+
+  if (!concepts) return <div className="text-center py-20 text-slate-500">해당 시대의 콘텐츠가 준비 중입니다.</div>;
+
+  return (
+
+    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+
+      {concepts.map((concept) => (
+
+        <div key={concept.id} className="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+
+          <div className="bg-blue-50/50 p-6 border-b border-blue-100 flex justify-between items-center">
+
+            <h3 className="text-2xl font-bold text-slate-800">{concept.title}</h3>
+
+            <div className="flex gap-1">
+
+              {[...Array(5)].map((_, i) => (
+
+                <div key={i} className=w-2 h-2 rounded-full ${i < concept.importance ? 'bg-red-400' : 'bg-slate-200'}} title=중요도: ${concept.importance}/5} />
+
+              ))}
+
+            </div>
+
+          </div>
+
+          <div className="p-6 space-y-6">
+
+            <div className="grid md:grid-cols-4 gap-6">
+
+              <div className="md:col-span-1 flex items-start gap-2 text-slate-500 font-semibold mt-1">
+
+                <BookOpen size={20} className="text-blue-400"/> 배경
+
+              </div>
+
+              <div className="md:col-span-3 text-slate-700 leading-relaxed text-lg">
+
+                {highlightText(concept.background)}
+
+              </div>
+
+            </div>
+
+            <div className="w-full h-px bg-slate-100"></div>
+
+            <div className="grid md:grid-cols-4 gap-6">
+
+              <div className="md:col-span-1 flex items-start gap-2 text-slate-500 font-semibold mt-1">
+
+                <Layers size={20} className="text-blue-400"/> 전개
+
+              </div>
+
+              <div className="md:col-span-3 text-slate-700 leading-relaxed text-lg whitespace-pre-line">
+
+                {highlightText(concept.development)}
+
+              </div>
+
+            </div>
+
+            <div className="w-full h-px bg-slate-100"></div>
+
+            <div className="grid md:grid-cols-4 gap-6">
+
+              <div className="md:col-span-1 flex items-start gap-2 text-slate-500 font-semibold mt-1">
+
+                <CheckSquare size={20} className="text-blue-400"/> 결과 및 의의
+
+              </div>
+
+              <div className="md:col-span-3 text-slate-700 leading-relaxed text-lg">
+
+                {highlightText(concept.result)}
+
+              </div>
+
+            </div>
+
+            <div className="bg-slate-50 p-4 rounded-lg flex items-center gap-3">
+
+              <span className="bg-slate-800 text-white text-xs px-2 py-1 rounded font-bold tracking-wider">핵심인물</span>
+
+              <span className="text-slate-700 font-medium">{concept.figures}</span>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      ))}
+
+    </div>
+
+  );
+
+};
+
+// 2. 인터랙티브 연표 컴포넌트
+
+const TimelineView = () => {
+
+  return (
+
+    <div className="max-w-3xl mx-auto py-8 animate-in fade-in duration-500">
+
+      <div className="relative border-l-4 border-blue-200 ml-4 md:ml-8">
+
+        {timelineDB.map((item, index) => (
+
+          <div key={index} className="mb-12 ml-8 relative group">
+
+            <div className="absolute -left-[42px] top-1 w-6 h-6 rounded-full bg-blue-500 border-4 border-white shadow-sm group-hover:scale-125 transition-transform"></div>
+
+            <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-100 hover:shadow-md transition-shadow">
+
+              <span className="inline-block px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-bold mb-3">{item.era}</span>
+
+              <h3 className="text-2xl font-bold text-slate-800 mb-2 flex items-baseline gap-3">
+
+                <span className="text-blue-600 text-3xl font-black">{item.year}</span>
+
+                {item.title}
+
+              </h3>
+
+              <p className="text-slate-600 text-lg">{item.desc}</p>
+
+            </div>
+
+          </div>
+
+        ))}
+
+      </div>
+
+    </div>
+
+  );
+
+};
+
+// 3. 비교 학습 컴포넌트
+
+const ComparisonView = () => {
+
+  return (
+
+    <div className="space-y-12 animate-in fade-in duration-500">
+
+      {comparisonDB.map((comp) => (
+
+        <div key={comp.id} className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+
+          <div className="bg-slate-800 p-5">
+
+            <h3 className="text-xl font-bold text-white flex items-center gap-2">
+
+              <GitCompare size={24} className="text-blue-400" />
+
+              {comp.title}
+
+            </h3>
+
+          </div>
+
+          <div className="overflow-x-auto">
+
+            <table className="w-full text-left border-collapse">
+
+              <thead>
+
+                <tr className="bg-slate-50 border-b border-slate-200">
+
+                  {comp.columns.map((col, idx) => (
+
+                    <th key={idx} className="p-4 font-bold text-slate-700 text-lg whitespace-nowrap">
+
+                      {col}
+
+                    </th>
+
+                  ))}
+
+                </tr>
+
+              </thead>
+
+              <tbody>
+
+                {comp.rows.map((row, rowIdx) => (
+
+                  <tr key={rowIdx} className="border-b border-slate-100 hover:bg-blue-50/50 transition-colors">
+
+                    <td className="p-4 font-semibold text-slate-600 bg-slate-50/50 w-1/4">
+
+                      {row[0]}
+
+                    </td>
+
+                    {row.slice(1).map((cell, cellIdx) => (
+
+                      <td key={cellIdx} className="p-4 text-slate-700 text-lg leading-relaxed">
+
+                        {cell}
+
+                      </td>
+
+                    ))}
+
+                  </tr>
+
+                ))}
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+        </div>
+
+      ))}
+
+    </div>
+
+  );
+
+};
+
+// 4. 실전 문제 풀이 컴포넌트
+
+const QuizView = ({ onSaveIncorrect }) => {
+
+  const [answers, setAnswers] = useState({});
+
+  const [submitted, setSubmitted] = useState(false);
+
+  const [score, setScore] = useState(0);
+
+  const handleSelect = (qId, choiceIdx) => {
+
+    if (submitted) return;
+
+    setAnswers(prev => ({ ...prev, [qId]: choiceIdx }));
+
+  };
+
+  const handleSubmit = () => {
+
+    if (Object.keys(answers).length < quizDB.length) {
+
+      alert("모든 문제를 풀어주세요!");
+
+      return;
+
+    }
+
+    
+
+    let correctCount = 0;
+
+    quizDB.forEach(q => {
+
+      if (answers[q.id] === q.answer) {
+
+        correctCount++;
+
+      } else {
+
+        // 오답노트에 저장
+
+        onSaveIncorrect({
+
+          ...q,
+
+          userAnswer: answers[q.id],
+
+          savedAt: new Date().toISOString()
+
+        });
+
+      }
+
+    });
+
+    setScore(correctCount);
+
+    setSubmitted(true);
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  };
+
+  const resetQuiz = () => {
+
+    setAnswers({});
+
+    setSubmitted(false);
+
+    setScore(0);
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  };
+
+  return (
+
+    <div className="max-w-4xl mx-auto space-y-8 pb-20 animate-in fade-in duration-500">
+
+      {submitted && (
+
+        <div className="bg-blue-600 text-white p-8 rounded-2xl shadow-lg text-center mb-8">
+
+          <h2 className="text-3xl font-bold mb-2">테스트 결과</h2>
+
+          <p className="text-xl">총 {quizDB.length}문제 중 <span className="text-4xl font-black text-yellow-300 mx-2">{score}</span>문제 정답!</p>
+
+          <button onClick={resetQuiz} className="mt-6 bg-white text-blue-600 px-6 py-2 rounded-full font-bold hover:bg-blue-50 transition-colors">
+
+            다시 풀기
+
+          </button>
+
+        </div>
+
+      )}
+
+      {quizDB.map((q, idx) => (
+
+        <div key={q.id} className={`bg-white rounded-xl shadow-sm border-2 transition-colors ${
+
+          submitted 
+
+            ? answers[q.id] === q.answer ? 'border-green-400' : 'border-red-400'
+
+            : 'border-slate-100 hover:border-blue-200'
+
+        } p-6 md:p-8`}>
+
+          <div className="flex gap-4 items-start mb-6">
+
+            <div className={`w-10 h-10 shrink-0 flex items-center justify-center rounded-lg font-bold text-xl ${
+
+              submitted ? (answers[q.id] === q.answer ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700') : 'bg-slate-100 text-slate-600'
+
+            }`}>
+
+              {idx + 1}
+
+            </div>
+
+            <div className="flex-1">
+
+              <span className="text-sm font-bold text-blue-500 mb-2 block">{q.era}</span>
+
+              <p className="text-lg md:text-xl font-medium text-slate-800 whitespace-pre-line leading-relaxed">
+
+                {q.question}
+
+              </p>
+
+            </div>
+
+          </div>
+
+          <div className="space-y-3 pl-14">
+
+            {q.choices.map((choice, cIdx) => (
+
+              <button
+
+                key={cIdx}
+
+                onClick={() => handleSelect(q.id, cIdx)}
+
+                className={`w-full text-left p-4 rounded-lg border text-lg transition-all flex items-center gap-3 ${
+
+                  answers[q.id] === cIdx 
+
+                    ? 'border-blue-500 bg-blue-50 text-blue-800 shadow-inner'
+
+                    : 'border-slate-200 hover:bg-slate-50'
+
+                } ${
+
+                  submitted && cIdx === q.answer ? 'ring-2 ring-green-500 bg-green-50' : ''
+
+                }`}
+
+              >
+
+                <span className={`w-6 h-6 flex items-center justify-center rounded-full text-sm ${
+
+                  answers[q.id] === cIdx ? 'bg-blue-500 text-white' : 'bg-slate-200 text-slate-600'
+
+                }`}>
+
+                  {cIdx + 1}
+
+                </span>
+
+                {choice}
+
+                {submitted && cIdx === q.answer && <CheckCircle className="ml-auto text-green-500" size={20} />}
+
+                {submitted && answers[q.id] === cIdx && cIdx !== q.answer && <XCircle className="ml-auto text-red-500" size={20} />}
+
+              </button>
+
+            ))}
+
+          </div>
+
+          {submitted && (
+
+            <div className=mt-6 pl-14 p-4 rounded-lg ${answers[q.id] === q.answer ? 'bg-green-50' : 'bg-red-50'}}>
+
+              <h4 className="font-bold text-slate-800 mb-2">정답 해설 (정답: {q.answer + 1}번)</h4>
+
+              <p className="text-slate-700 leading-relaxed">{q.explanation}</p>
+
+            </div>
+
+          )}
+
+        </div>
+
+      ))}
+
+      {!submitted && (
+
+        <div className="text-center pt-8">
+
+          <button 
+
+            onClick={handleSubmit}
+
+            className="bg-blue-600 hover:bg-blue-700 text-white px-12 py-4 rounded-xl text-xl font-bold shadow-lg shadow-blue-200 transition-all hover:scale-105"
+
+          >
+
+            답안 제출 및 채점하기
+
+          </button>
+
+        </div>
+
+      )}
+
+    </div>
+
+  );
+
+};
+
+// 5. 오답노트 컴포넌트
+
+const IncorrectNoteView = ({ notes }) => {
+
+  if (notes.length === 0) {
+
+    return (
+
+      <div className="flex flex-col items-center justify-center h-96 text-slate-400">
+
+        <CheckSquare size={64} className="mb-4 text-slate-300" />
+
+        <h2 className="text-2xl font-bold text-slate-500 mb-2">오답노트가 비어있습니다</h2>
+
+        <p>문제를 풀고 틀린 문제를 여기서 복습하세요!</p>
+
+      </div>
+
+    );
+
+  }
+
+  return (
+
+    <div className="max-w-4xl mx-auto space-y-8 animate-in fade-in duration-500">
+
+      <div className="bg-amber-50 border-l-4 border-amber-400 p-4 rounded-r-lg mb-8">
+
+        <p className="text-amber-800 font-medium">틀린 문제들을 다시 보며 완벽하게 복습해보세요. 수능 만점의 비결은 오답 분석입니다!</p>
+
+      </div>
+
+      {notes.map((q, idx) => (
+
+        <div key={idx} className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 md:p-8">
+
+          <div className="flex justify-between items-start mb-4">
+
+            <span className="px-3 py-1 bg-slate-100 text-slate-600 rounded-full text-sm font-bold">{q.era}</span>
+
+            <span className="text-sm text-slate-400">{new Date(q.savedAt).toLocaleDateString()} 저장됨</span>
+
+          </div>
+
+          <p className="text-lg md:text-xl font-medium text-slate-800 whitespace-pre-line leading-relaxed mb-6">
+
+            {q.question}
+
+          </p>
+
+          
+
+          <div className="space-y-2 mb-6">
+
+            <div className="p-3 bg-red-50 text-red-800 rounded-lg border border-red-100 flex items-start gap-3">
+
+              <span className="font-bold whitespace-nowrap">나의 오답:</span>
+
+              <span>{q.choices[q.userAnswer]}</span>
+
+            </div>
+
+            <div className="p-3 bg-green-50 text-green-800 rounded-lg border border-green-100 flex items-start gap-3">
+
+              <span className="font-bold whitespace-nowrap">정답:</span>
+
+              <span>{q.choices[q.answer]}</span>
+
+            </div>
+
+          </div>
+
+          <div className="bg-slate-50 p-4 rounded-lg">
+
+            <h4 className="font-bold text-slate-800 mb-2 flex items-center gap-2">
+
+              <BookOpen size={18} className="text-blue-500" />
+
+              핵심 해설
+
+            </h4>
+
+            <p className="text-slate-700 leading-relaxed">{q.explanation}</p>
+
+          </div>
+
+        </div>
+
+      ))}
+
+    </div>
+
+  );
+
+};
+
+// 6. 플래시카드 컴포넌트
+
+const FlashcardView = () => {
+
+  const [flipped, setFlipped] = useState({});
+
+  const toggleFlip = (id) => {
+
+    setFlipped(prev => ({ ...prev, [id]: !prev[id] }));
+
+  };
+
+  return (
+
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-in fade-in duration-500">
+
+      {flashcardDB.map(card => (
+
+        <div 
+
+          key={card.id} 
+
+          className="relative w-full h-64 perspective-1000 cursor-pointer group"
+
+          onClick={() => toggleFlip(card.id)}
+
+        >
+
+          <div className=w-full h-full transition-all duration-500 transform-style-3d ${flipped[card.id] ? 'rotate-y-180' : ''}}>
+
+            {/* 앞면 */}
+
+            <div className="absolute inset-0 backface-hidden bg-white border-2 border-blue-100 rounded-2xl shadow-sm flex flex-col items-center justify-center p-6 group-hover:border-blue-300 group-hover:shadow-md transition-all">
+
+              <span className="text-sm font-bold text-blue-400 mb-4 tracking-widest uppercase">Tap to flip</span>
+
+              <h3 className="text-3xl font-black text-slate-800 text-center">{card.term}</h3>
+
+            </div>
+
+            {/* 뒷면 */}
+
+            <div className="absolute inset-0 backface-hidden rotate-y-180 bg-blue-600 text-white rounded-2xl shadow-lg flex items-center justify-center p-8">
+
+              <p className="text-lg font-medium leading-relaxed text-center overflow-y-auto max-h-full no-scrollbar">
+
+                {card.definition}
+
+              </p>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      ))}
+
+      {/* 3D 회전을 위한 커스텀 클래스 주입 */}
+
+      <style dangerouslySetInnerHTML={{__html: `
+
+        .perspective-1000 { perspective: 1000px; }
+
+        .transform-style-3d { transform-style: preserve-3d; }
+
+        .backface-hidden { backface-visibility: hidden; }
+
+        .rotate-y-180 { transform: rotateY(180deg); }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+      `}} />
+
+    </div>
+
+  );
+
+};
+
+// --- [메인 애플리케이션 컴포넌트] ---
+
+export default function App() {
+
+  const [activeTab, setActiveTab] = useState('concept');
+
+  const [activeEra, setActiveEra] = useState('조선'); // 초기 시대
+
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  const [incorrectNotes, setIncorrectNotes] = useState([]);
+
+  // 폰트 적용 (Pretendard)
+
+  useEffect(() => {
+
+    const link = document.createElement('link');
+
+    link.href = 'https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css';
+
+    link.rel = 'stylesheet';
+
+    document.head.appendChild(link);
+
+    document.body.style.fontFamily = '"Pretendard", sans-serif';
+
+    document.body.className = 'bg-slate-50 text-slate-900';
+
+  }, []);
+
+  const handleSaveIncorrect = (questionData) => {
+
+    setIncorrectNotes(prev => {
+
+      // 중복 방지 로직
+
+      if (prev.find(n => n.id === questionData.id)) return prev;
+
+      return [questionData, ...prev];
+
+    });
+
+  };
+
+  const eras = ['선사/고조선', '삼국/남북국', '고려', '조선', '개항기', '일제강점기', '현대'];
+
+  const menuItems = [
+
+    { id: 'concept', icon: BookOpen, label: '개념 학습' },
+
+    { id: 'timeline', icon: Clock, label: '핵심 연표' },
+
+    { id: 'compare', icon: GitCompare, label: '비교 정리' },
+
+    { id: 'quiz', icon: Edit3, label: '실전 모의고사' },
+
+    { id: 'incorrect', icon: CheckSquare, label: 오답 노트 (${incorrectNotes.length}) },
+
+    { id: 'flashcard', icon: Layers, label: '암기 카드' },
+
+  ];
+
+  const renderContent = () => {
+
+    switch(activeTab) {
+
+      case 'concept':
+
+        return (
+
+          <>
+
+            {/* 시대 선택 탭 */}
+
+            <div className="flex overflow-x-auto gap-2 mb-8 pb-2 no-scrollbar">
+
+              {eras.map(era => (
+
+                <button
+
+                  key={era}
+
+                  onClick={() => setActiveEra(era)}
+
+                  className={`whitespace-nowrap px-5 py-2.5 rounded-full text-sm font-bold transition-all ${
+
+                    activeEra === era 
+
+                      ? 'bg-slate-800 text-white shadow-md'
+
+                      : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+
+                  }`}
+
+                >
+
+                  {era}
+
+                </button>
+
+              ))}
+
+            </div>
+
+            <div className="mb-6">
+
+              <h2 className="text-3xl font-black text-slate-800">
+
+                <span className="text-blue-600">{activeEra}</span> 핵심 개념 정리
+
+              </h2>
+
+              <p className="text-slate-500 mt-2">수능 출제 빈도가 높은 핵심 주제들을 완벽하게 마스터하세요.</p>
+
+            </div>
+
+            <ConceptView era={activeEra} />
+
+          </>
+
+        );
+
+      case 'timeline':
+
+        return (
+
+          <>
+
+            <h2 className="text-3xl font-black text-slate-800 mb-2">한국사 핵심 흐름 연표</h2>
+
+            <p className="text-slate-500 mb-8">굵직한 역사적 사건들을 시간순으로 한눈에 파악하세요.</p>
+
+            <TimelineView />
+
+          </>
+
+        );
+
+      case 'compare':
+
+        return (
+
+          <>
+
+            <h2 className="text-3xl font-black text-slate-800 mb-2">헷갈리는 개념 비교</h2>
+
+            <p className="text-slate-500 mb-8">오답률을 높이는 유사 개념들을 명확하게 구분해 드립니다.</p>
+
+            <ComparisonView />
+
+          </>
+
+        );
+
+      case 'quiz':
+
+        return (
+
+          <>
+
+            <h2 className="text-3xl font-black text-slate-800 mb-2">수능 실전 모의고사</h2>
+
+            <p className="text-slate-500 mb-8">평가원 기출 유형을 완벽 반영한 고품질 자체 제작 문제입니다.</p>
+
+            <QuizView onSaveIncorrect={handleSaveIncorrect} />
+
+          </>
+
+        );
+
+      case 'incorrect':
+
+        return (
+
+          <>
+
+            <h2 className="text-3xl font-black text-slate-800 mb-2">나만의 오답 노트</h2>
+
+            <p className="text-slate-500 mb-8">틀린 문제를 다시 확인하고 약점을 완벽하게 보완하세요.</p>
+
+            <IncorrectNoteView notes={incorrectNotes} />
+
+          </>
+
+        );
+
+      case 'flashcard':
+
+        return (
+
+          <>
+
+            <h2 className="text-3xl font-black text-slate-800 mb-2">스피드 암기 카드</h2>
+
+            <p className="text-slate-500 mb-8">카드를 클릭하여 핵심 키워드의 뜻을 빠르게 점검하세요.</p>
+
+            <FlashcardView />
+
+          </>
+
+        );
+
+      default:
+
+        return <div>준비 중입니다.</div>;
+
+    }
+
+  };
+
+  return (
+
+    <div className="flex h-screen overflow-hidden bg-slate-50 font-sans selection:bg-blue-200">
+
+      
+
+      {/* 모바일 헤더 */}
+
+      <div className="md:hidden fixed top-0 left-0 right-0 h-16 bg-white border-b border-slate-200 flex items-center justify-between px-4 z-50">
+
+        <div className="font-black text-xl text-blue-600 flex items-center gap-2">
+
+          <BookOpen size={24} /> 수능한국사 올인원
+
+        </div>
+
+        <button onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} className="p-2 text-slate-600">
+
+          {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+
+        </button>
+
+      </div>
+
+      {/* 사이드바 */}
+
+      <aside className={`
+
+        fixed md:static inset-y-0 left-0 z-40 w-72 bg-white border-r border-slate-200 transform transition-transform duration-300 ease-in-out
+
+        ${isMobileMenuOpen ? 'translate-x-0 pt-16 md:pt-0' : '-translate-x-full md:translate-x-0'}
+
+        flex flex-col
+
+      `}>
+
+        <div className="hidden md:flex p-6 items-center gap-3 border-b border-slate-100">
+
+          <div className="bg-blue-600 p-2 rounded-lg text-white">
+
+            <BookOpen size={24} />
+
+          </div>
+
+          <div>
+
+            <h1 className="font-black text-xl text-slate-800 tracking-tight">수능한국사</h1>
+
+            <p className="text-xs text-blue-500 font-bold uppercase tracking-wider">올인원 마스터 플랫폼</p>
+
+          </div>
+
+        </div>
+
+        <nav className="flex-1 overflow-y-auto py-6 px-4 space-y-2">
+
+          {menuItems.map(item => {
+
+            const Icon = item.icon;
+
+            const isActive = activeTab === item.id;
+
+            return (
+
+              <button
+
+                key={item.id}
+
+                onClick={() => {
+
+                  setActiveTab(item.id);
+
+                  setIsMobileMenuOpen(false);
+
+                }}
+
+                className={`w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left font-semibold transition-all group
+
+                  ${isActive 
+
+                    ? 'bg-blue-50 text-blue-700' 
+
+                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'}
+
+                `}
+
+              >
+
+                <Icon size={20} className={isActive ? 'text-blue-600' : 'text-slate-400 group-hover:text-slate-600'} />
+
+                {item.label}
+
+                {isActive && <ChevronRight size={16} className="ml-auto text-blue-400" />}
+
+              </button>
+
+            )
+
+          })}
+
+        </nav>
+
+        
+
+        <div className="p-6 border-t border-slate-100">
+
+          <div className="bg-slate-800 text-white rounded-xl p-4 shadow-lg text-sm text-center">
+
+            <p className="font-bold mb-1">D-Day 목표 설정</p>
+
+            <p className="text-slate-300 text-xs">수능 한국사 절대평가 1등급</p>
+
+          </div>
+
+        </div>
+
+      </aside>
+
+      {/* 모바일 배경 오버레이 */}
+
+      {isMobileMenuOpen && (
+
+        <div 
+
+          className="fixed inset-0 bg-slate-900/20 backdrop-blur-sm z-30 md:hidden"
+
+          onClick={() => setIsMobileMenuOpen(false)}
+
+        />
+
+      )}
+
+      {/* 메인 콘텐츠 영역 */}
+
+      <main className="flex-1 overflow-y-auto h-full pt-16 md:pt-0">
+
+        <div className="max-w-6xl mx-auto p-6 md:p-10 lg:p-12">
+
+          {renderContent()}
+
+        </div>
+
+      </main>
+
+    </div>
+
+  );
+
+}
+
+```eof
